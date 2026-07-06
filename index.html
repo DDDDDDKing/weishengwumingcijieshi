@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>微生物名词解释练习</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d8dee8;
+      --blue: #1f5f9f;
+      --blue-weak: #e8f1fb;
+      --green: #217a55;
+      --green-weak: #e8f6ef;
+      --red: #b42318;
+      --red-weak: #fff0ee;
+      --gold: #8a6116;
+      --gold-weak: #fff6df;
+      --shadow: 0 14px 34px rgba(20, 30, 50, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .app {
+      width: min(1080px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+    .sub {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .credit {
+      margin-top: 4px;
+      color: #98a2b3;
+      font-size: 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(70px, 1fr));
+      gap: 8px;
+      min-width: min(430px, 100%);
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .group-title {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 6px;
+    }
+    .segments {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease;
+    }
+    button:hover { border-color: #9fb4ce; }
+    button:active { transform: translateY(1px); }
+    button.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    button.secondary { background: #f8fafc; }
+    button.danger { color: var(--red); }
+    button:disabled {
+      cursor: default;
+      opacity: 0.75;
+      transform: none;
+    }
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 16px;
+      align-items: start;
+    }
+    .quiz {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      min-height: 520px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff;
+    }
+    .term {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1.08;
+      margin: 10px 0 22px;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+    .answer-card {
+      display: none;
+      border: 1px solid var(--line);
+      background: #fbfcfe;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 12px 0 16px;
+    }
+    .answer-card.show { display: block; }
+    .answer-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+    .answer-card p {
+      margin: 0;
+      color: #344054;
+    }
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+    .option {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      border-color: #cfd7e3;
+      padding: 12px 14px;
+      font-size: 16px;
+    }
+    .option.correct {
+      background: var(--green-weak);
+      border-color: #84c7a5;
+      color: #145c3c;
+    }
+    .option.wrong {
+      background: var(--red-weak);
+      border-color: #f0a49e;
+      color: #8f1c13;
+    }
+    .option.unknown {
+      background: var(--gold-weak);
+      border-color: #e8c66c;
+      color: var(--gold);
+    }
+    .feedback {
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback strong { color: var(--blue); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    aside {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    aside h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    .list {
+      max-height: 410px;
+      overflow: auto;
+      border-top: 1px solid var(--line);
+      margin-top: 10px;
+    }
+    .miss {
+      padding: 9px 0;
+      border-bottom: 1px solid #eef1f5;
+      font-size: 13px;
+    }
+    .miss b {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 16px 0;
+    }
+    @media (max-width: 880px) {
+      header { display: block; }
+      .stats { margin-top: 14px; grid-template-columns: repeat(2, 1fr); }
+      .toolbar { grid-template-columns: 1fr; }
+      .main { grid-template-columns: 1fr; }
+      .quiz { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>微生物名词解释练习</h1>
+        <div class="sub">英文题干 · 中文选项 · 背词/错题/刷题三种模式</div>
+        <div class="credit">power by 临五2401 King</div>
+      </div>
+      <section class="stats" aria-label="练习统计">
+        <div class="stat"><strong id="statDone">0</strong><span>已答</span></div>
+        <div class="stat"><strong id="statRight">0</strong><span>正确</span></div>
+        <div class="stat"><strong id="statRate">0%</strong><span>正确率</span></div>
+        <div class="stat"><strong id="statWrong">0</strong><span>错题</span></div>
+      </section>
+    </header>
+
+    <section class="toolbar">
+      <div>
+        <div class="group-title">一级：题库范围</div>
+        <div class="segments" aria-label="题库范围">
+          <button class="active" data-scope="exam">往年考过</button>
+          <button data-scope="all">全部数据库</button>
+        </div>
+      </div>
+      <div>
+        <div class="group-title">二级：练习方式</div>
+        <div class="segments" aria-label="练习方式">
+          <button class="active" data-mode="review">背词</button>
+          <button data-mode="wrong">错题</button>
+          <button data-mode="quiz">刷题</button>
+        </div>
+      </div>
+      <div>
+        <div class="group-title">操作</div>
+        <div class="segments">
+          <button class="secondary" id="shuffleBtn">换一题</button>
+          <button class="secondary danger" id="clearWrongBtn">清空错题</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="main">
+      <section class="quiz" aria-live="polite">
+        <div class="meta">
+          <span class="pill" id="scopeLabel">往年考过</span>
+          <span class="pill" id="modeLabel">背词</span>
+          <span class="pill" id="countLabel">0 题</span>
+          <span class="pill" id="chapterLabel">章节</span>
+        </div>
+        <div class="term" id="termText">Loading</div>
+        <div class="answer-card" id="answerCard">
+          <h2 id="answerChinese"></h2>
+          <p id="answerDefinition"></p>
+        </div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback">
+          <div id="resultLine"></div>
+          <div class="actions">
+            <button class="active" id="nextBtn">下一题</button>
+            <button class="secondary" id="knownBtn">认识</button>
+            <button class="secondary danger" id="unknownBtn">不认识</button>
+            <button class="secondary" id="removeWrongBtn">移出错题</button>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <h2>错题本</h2>
+        <div class="sub" id="wrongHint">答错或选“不认识”会自动加入。</div>
+        <div class="list" id="wrongList"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const TERMS = [{"id":"t1","freq":6,"chinese":"SPA / 金黄色葡萄球菌蛋白A","english":"staphylococcal protein A","definition":"金黄色葡萄球菌细胞壁表面蛋白，可与IgG Fc段非特异性结合，削弱调理吞噬，是金葡菌重要抗吞噬因子。","chapter":"第九章 球菌","exam":true},{"id":"t2","freq":5,"chinese":"抗原漂移/抗原性漂移","english":"antigenic drift","definition":"病毒抗原的小幅、连续变异，多由点突变和免疫选择造成，常导致流感小规模流行。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t3","freq":4,"chinese":"干扰素","english":"interferon, IFN","definition":"由病毒感染等诱导细胞产生的细胞因子，诱导邻近细胞进入抗病毒状态，具有广谱、间接、种属特异等特点。","chapter":"第二十四章 病毒的感染与免疫","exam":true},{"id":"t4","freq":4,"chinese":"慢发病毒感染","english":"slow virus infection","definition":"潜伏期长、病程慢性进行性加重、后果严重的一类病毒感染。","chapter":"第二十三章 病毒的基本性状","exam":true},{"id":"t5","freq":4,"chinese":"卡介苗","english":"Bacillus Calmette-Guerin, BCG","definition":"牛型结核分枝杆菌经长期传代获得的减毒活疫苗，用于预防结核。","chapter":"第十四章 分枝杆菌属","exam":true},{"id":"t6","freq":4,"chinese":"垂直传播/垂直感染","english":"vertical transmission","definition":"病原体由亲代传给子代，常经胎盘、产道或围生期传播。","chapter":"第二十四章 病毒的感染与免疫","exam":true},{"id":"t7","freq":3,"chinese":"细菌L型","english":"bacterial L form","definition":"细菌细胞壁受损或合成受抑后，在高渗环境中仍可存活、繁殖的细胞壁缺陷型。","chapter":"第一章 细菌的形态与结构","exam":true},{"id":"t8","freq":3,"chinese":"Dane颗粒","english":"Dane particle","definition":"具有感染性的完整HBV颗粒，直径约42 nm，含包膜、核心和病毒DNA。","chapter":"第二十九章 肝炎病毒","exam":true},{"id":"t9","freq":3,"chinese":"CPE / 细胞病变效应","english":"cytopathic effect","definition":"病毒在易感细胞内增殖后引起的可见细胞形态和结构改变，如圆缩、融合、脱落、包涵体等。","chapter":"第二十四章 病毒的感染与免疫","exam":true},{"id":"t10","freq":3,"chinese":"二相型/双相型真菌","english":"dimorphic fungi","definition":"在不同温度或环境下可呈酵母相与菌丝相两种形态的真菌。","chapter":"第三十六章 真菌学总论","exam":true},{"id":"t11","freq":3,"chinese":"HAART / 鸡尾酒疗法","english":"highly active antiretroviral therapy","definition":"联合使用多种抗HIV药物抑制病毒复制，通常针对逆转录酶、蛋白酶、整合酶或进入过程。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t12","freq":2,"chinese":"质粒","english":"plasmid","definition":"细菌染色体外可自主复制的闭合环状DNA，可携带耐药、毒力等遗传信息。","chapter":"第五章 细菌的遗传与变异","exam":true},{"id":"t13","freq":2,"chinese":"基因重配","english":"gene reassortment","definition":"分节段基因组病毒共同感染同一细胞时，不同来源基因节段重新组合产生子代病毒。","chapter":"第二十三章 病毒的基本性状","exam":true},{"id":"t14","freq":2,"chinese":"缺陷干扰颗粒","english":"defective interfering particles","definition":"基因组缺损、不能独立复制，但可依赖标准病毒并干扰其复制的病毒颗粒。","chapter":"第二十三章 病毒的基本性状","exam":true},{"id":"t15","freq":2,"chinese":"毒性噬菌体","english":"virulent phage","definition":"感染宿主菌后进行裂解性复制并最终裂解细菌的噬菌体。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t16","freq":2,"chinese":"霍乱毒素/霍乱肠毒素","english":"cholera toxin","definition":"霍乱弧菌产生的AB5型肠毒素，激活腺苷酸环化酶使cAMP升高，引起大量水样腹泻。","chapter":"第十一章 弧菌属","exam":true},{"id":"t17","freq":2,"chinese":"包涵体","english":"inclusion body","definition":"病毒感染细胞内出现的、光镜可见的异常圆形或椭圆形结构，常有诊断提示意义。","chapter":"第二十四章 病毒的感染与免疫","exam":true},{"id":"t18","freq":2,"chinese":"朊粒/朊病毒","english":"prion","definition":"主要由异常构象蛋白组成、缺乏核酸的感染性因子，可致海绵状脑病。","chapter":"第三十五章 朊粒","exam":true},{"id":"t19","freq":2,"chinese":"毒血症","english":"toxemia","definition":"病原菌局部生长繁殖不入血，但其外毒素入血并作用于靶组织引起特异性中毒症状。","chapter":"第七章 细菌的感染与免疫","exam":true},{"id":"t20","freq":2,"chinese":"内毒素/脂多糖","english":"endotoxin / lipopolysaccharide, LPS","definition":"革兰阴性菌外膜脂多糖，菌体裂解时释放，类脂A为主要毒性部分。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t21","freq":1,"chinese":"溶原性细菌","english":"lysogenic bacterium","definition":"带有整合于染色体或以质粒形式存在的前噬菌体的细菌。","chapter":"第四章 噬菌体","exam":true},{"id":"t22","freq":1,"chinese":"Weil-Felix反应/外斐反应","english":"Weil-Felix reaction","definition":"用变形杆菌OX株抗原与患者血清交叉凝集，辅助诊断部分立克次体病。","chapter":"第十九章 立克次体","exam":true},{"id":"t23","freq":1,"chinese":"Negri body / 内基小体","english":"Negri body","definition":"狂犬病毒感染时在神经细胞胞质内形成的嗜酸性包涵体。","chapter":"第三十四章 其他病毒","exam":true},{"id":"t24","freq":1,"chinese":"温和噬菌体/溶原性噬菌体","english":"temperate phage / lysogenic phage","definition":"感染细菌后可整合为前噬菌体并随宿主复制，不立即裂解宿主菌的噬菌体。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t25","freq":1,"chinese":"血清学检查","english":"serological examination","definition":"用已知抗原或抗体检测患者血清中相应抗体或抗原，辅助感染性疾病诊断。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t26","freq":1,"chinese":"致病岛","english":"pathogenicity island","definition":"细菌染色体上成簇分布、编码毒力相关因子的外源性DNA片段。","chapter":"第五章 细菌的遗传与变异","exam":true},{"id":"t27","freq":1,"chinese":"局限性转导","english":"specialized transduction","definition":"温和噬菌体异常脱离宿主染色体时，携带邻近宿主基因并转移给受菌的过程。","chapter":"第五章 细菌的遗传与变异","exam":true},{"id":"t28","freq":1,"chinese":"病毒","english":"virus","definition":"形体微小、结构简单、只含一种核酸、必须在活细胞内复制的非细胞型微生物。","chapter":"第二十三章 病毒的基本性状","exam":true},{"id":"t29","freq":1,"chinese":"消毒","english":"disinfection","definition":"杀灭或清除环境中病原微生物的方法，通常不一定能杀灭芽胞。","chapter":"第三章 消毒灭菌与实验室安全","exam":true},{"id":"t30","freq":1,"chinese":"抗体依赖增强作用","english":"antibody-dependent enhancement, ADE","definition":"非中和或低水平抗体促进病毒进入Fc受体细胞，使感染或病情加重的现象。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t31","freq":1,"chinese":"侵袭力","english":"invasiveness","definition":"致病菌突破宿主防御，在体内定居、繁殖和扩散的能力。","chapter":"第七章 细菌的感染与免疫","exam":true},{"id":"t32","freq":1,"chinese":"核衣壳","english":"nucleocapsid","definition":"病毒核酸与衣壳蛋白共同构成的结构。","chapter":"第二十三章 病毒的基本性状","exam":true},{"id":"t33","freq":1,"chinese":"溶原性转换","english":"lysogenic conversion","definition":"温和噬菌体感染后使宿主菌获得由噬菌体基因编码的新性状，如毒素产生能力。","chapter":"第四章 噬菌体","exam":true},{"id":"t34","freq":1,"chinese":"顿挫感染","english":"abortive infection","definition":"病毒进入非容许细胞后不能完成正常增殖、不能产生感染性子代病毒的感染。","chapter":"第二十四章 病毒的感染与免疫","exam":true},{"id":"t35","freq":1,"chinese":"冠状病毒","english":"coronavirus","definition":"有包膜、正链RNA病毒，表面有冠状刺突，可引起呼吸道、肠道等感染。","chapter":"第二十六章 呼吸道病毒","exam":true},{"id":"t36","freq":1,"chinese":"抗毒素","english":"antitoxin","definition":"能特异性中和相应外毒素毒性的抗体。","chapter":"第二十五章 病毒感染的检查方法与防治原则","exam":true},{"id":"t37","freq":1,"chinese":"虫媒病毒","english":"arbovirus","definition":"经吸血节肢动物叮咬传播给脊椎动物或人的病毒。","chapter":"第三十章 虫媒病毒","exam":true},{"id":"t38","freq":1,"chinese":"Salk疫苗","english":"Salk vaccine","definition":"灭活脊髓灰质炎疫苗，主要诱导体液免疫。","chapter":"第二十五章 病毒感染的检查方法与防治原则","exam":true},{"id":"t39","freq":1,"chinese":"菌群失调","english":"dysbacteriosis","definition":"正常菌群比例或定位明显改变，常见于抗生素应用或免疫低下，可致二重感染。","chapter":"第三十九章 人体微生物群与疾病","exam":true},{"id":"t40","freq":1,"chinese":"汹涌发酵","english":"stormy fermentation","definition":"产气荚膜梭菌在牛乳培养基中发酵产酸产气，使凝固酪蛋白被气体冲裂的现象。","chapter":"第十三章 厌氧性细菌","exam":true},{"id":"t41","freq":1,"chinese":"细菌素","english":"bacteriocin","definition":"某些细菌产生的、对近缘菌有抑制或杀灭作用的蛋白质类物质。","chapter":"综合/未明确章节","exam":true},{"id":"t42","freq":1,"chinese":"败血症","english":"septicemia","definition":"致病菌侵入血流并大量繁殖，产生毒性产物导致全身中毒症状。","chapter":"第七章 细菌的感染与免疫","exam":true},{"id":"t43","freq":1,"chinese":"复制周期","english":"replication cycle","definition":"病毒从吸附、穿入、脱壳到生物合成、装配和释放的完整增殖过程。","chapter":"第二十三章 病毒的基本性状","exam":true},{"id":"t44","freq":1,"chinese":"AIDS","english":"acquired immunodeficiency syndrome","definition":"HIV感染导致CD4+T细胞进行性减少并出现机会感染或肿瘤的获得性免疫缺陷综合征。","chapter":"第三十三章 逆转录病毒","exam":true},{"id":"t45","freq":1,"chinese":"干扰现象","english":"interference phenomenon","definition":"两种病毒感染同一细胞时，一种病毒抑制另一种病毒增殖的现象。","chapter":"第二十四章 病毒的感染与免疫","exam":true},{"id":"t46","freq":1,"chinese":"原体","english":"elementary body","definition":"衣原体发育周期中小而致密、具有感染性的细胞外形态。","chapter":"第二十章 衣原体","exam":true},{"id":"t47","freq":0,"chinese":"微生物","english":"microorganism","definition":"自然界中一些个体微小、结构简单、肉眼直接看不到的微小生物。","chapter":"00 绪论","exam":false},{"id":"t48","freq":0,"chinese":"病原微生物","english":"pathogenic microbes","definition":"能引起人类和动、植物致病的少数微生物。","chapter":"00 绪论","exam":false},{"id":"t49","freq":0,"chinese":"荚膜","english":"capsule","definition":"某些细菌细胞壁外包绕的一层黏液性物质，为蛋白质或多糖的多聚体。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t50","freq":0,"chinese":"鞭毛","english":"flagellum","definition":"许多细菌（所有弧菌和螺菌，半数杆菌和个别球菌）菌体上附有的细长并呈波状弯曲的丝状物，少仅1~2根，多达数百根。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t51","freq":0,"chinese":"菌毛","english":"pilus","definition":"许多Gˉ菌和少数G+菌菌体表面存在的一种直的、比鞭毛更细、更短的丝状物。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t52","freq":0,"chinese":"芽孢","english":"spore","definition":"为细菌的休眠形式，是某些细菌在一定的环境条件下，胞质脱水浓缩，在菌体内部形成的一个圆形或卵圆形的小体。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t53","freq":0,"chinese":"专性厌氧菌","english":"obligate anaerobe","definition":"缺乏完善的呼吸酶系统，利用氧以外的其他物质作为受氢体，只能在低氧分压或无氧环境中进行发酵的一类细菌。","chapter":"第十三章 厌氧性细菌","exam":false},{"id":"t54","freq":0,"chinese":"培养基","english":"culture medium","definition":"将细菌生长繁殖所需的各种营养物质按比例配置而成的制剂。","chapter":"第二章 细菌的生理","exam":false},{"id":"t55","freq":0,"chinese":"菌落","english":"colony","definition":"单个细菌经培养后分裂繁殖成的一堆肉眼可见的细菌集团。","chapter":"第二章 细菌的生理","exam":false},{"id":"t56","freq":0,"chinese":"热原质","english":"致热源pyrogen","definition":"细菌合成的一种注入人体或动物体内能引起发热反应的物质。","chapter":"第二章 细菌的生理","exam":false},{"id":"t57","freq":0,"chinese":"灭菌","english":"sterilization","definition":"杀灭物体上所有微生物的方法，包括杀灭细菌芽孢、病毒和霉菌在内的全部病原微生物和非病原微生物。","chapter":"第三章 消毒灭菌与实验室安全","exam":false},{"id":"t58","freq":0,"chinese":"防腐","english":"antisepsis","definition":"防止或抑制皮肤表面细菌生长繁殖的方法。细菌一般不死亡","chapter":"第三章 消毒灭菌与实验室安全","exam":false},{"id":"t59","freq":0,"chinese":"无菌和无菌操作","english":"asepsis and aseptic technique","definition":"无菌是不存在活菌的意思，多是灭菌的结果。防止细菌进入人体或其他物品的技术操作，称为无菌操作。","chapter":"第三章 消毒灭菌与实验室安全","exam":false},{"id":"t60","freq":0,"chinese":"清洁","english":"cleaning","definition":"指通过去除尘埃和一切污秽以减少微生物数量的过程。","chapter":"第三章 消毒灭菌与实验室安全","exam":false},{"id":"t61","freq":0,"chinese":"噬菌体","english":"bacteriophage","definition":"是感染细菌、真菌、放线菌或螺旋体等微生物的病毒。是一种专性胞内寄生的微生物。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t62","freq":0,"chinese":"溶原性转变","english":"lysogenic conversion","definition":"温和噬菌体感染宿主菌后，以前噬菌体形式与细菌基因整合，成为溶原性细菌，从而获得由噬菌体基因编码的某些性状。","chapter":"第四章 噬菌体","exam":false},{"id":"t63","freq":0,"chinese":"溶菌空斑","english":"噬斑phage","definition":"当噬菌体和细菌共同培养后，在固体培养基上，噬菌体由于复制增殖并裂解宿主菌后形成的肉眼可见的无细菌空斑。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t64","freq":0,"chinese":"转化","english":"transformation","definition":"是供菌裂解释放的DNA片段被受菌直接摄取，使受菌获得新的性状。","chapter":"第五章 细菌的遗传与变异","exam":false},{"id":"t65","freq":0,"chinese":"接合","english":"conjugation","definition":"细菌通过性菌毛相互连接沟通，将遗传物质从供菌转给受菌的方式。","chapter":"第五章 细菌的遗传与变异","exam":false},{"id":"t66","freq":0,"chinese":"转导","english":"transduction","definition":"由噬菌体介导，将供菌的DNA片段转入受菌，使受菌获得供菌的部分遗传性状。可分为普遍性转导和局限性转导。","chapter":"第五章 细菌的遗传与变异","exam":false},{"id":"t67","freq":0,"chinese":"普遍性转导","english":"generalized transduction","definition":"供体菌任何片段的DNA 都有同等机会进入被装入的噬菌体内，通过噬菌体进入受菌体内，完成遗传物质的转移过程。","chapter":"第五章 细菌的遗传与变异","exam":false},{"id":"t68","freq":0,"chinese":"原生质体融合","english":"protoplast fusion","definition":"将两种不同细菌经溶菌酶或青霉素等处理，失去细胞壁成为原生质体后进行彼此融合的过程。","chapter":"第五章 细菌的遗传与变异","exam":false},{"id":"t69","freq":0,"chinese":"正常菌群","english":"normal flora","definition":"正常人的体表和同外界相通的腔道黏膜都寄居着不同种类和数量的微生物，当人体免疫功能正常时，这些微生物对宿主无害，有些对人体还有利，是为正常微生物群。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t70","freq":0,"chinese":"细菌的感染","english":"bacterial infection","definition":"细菌侵入宿主体内后，在生长繁殖过程中不仅释放出毒性物产物，同时还与宿主细胞之间发生相互作用，引起宿主出现病理变化的过程。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t71","freq":0,"chinese":"菌血症","english":"bacteremia","definition":"致病菌由局部侵入血流，但未在血液中生长繁殖，只在短暂的一次性通过血循环到达体内适宜部位后再进行繁殖而致病。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t72","freq":0,"chinese":"脓毒血症","english":"pyemia","definition":"指化脓性病菌侵入血流后，在其中大量繁殖，并通过血流扩散至宿主体内的其他组织或器官，产生新的化脓性病灶。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t73","freq":0,"chinese":"显性感染","english":"apparent infection","definition":"当机体抗感染的免疫力较弱，或侵入的致病菌数量较多、毒力较强，以致机体的组织细胞受到不同程度的损害，生理功能也发生改变，并出现一系列的临床症状和体症。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t74","freq":0,"chinese":"隐性感染","english":"inapparent infection","definition":"当机体抗感染的免疫力较强，或侵入的致病菌数量不多、毒力较弱，感染后对集体损害轻，不出现或出现不明显的临床症状。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t75","freq":0,"chinese":"带菌者","english":"carrier","definition":"有时致病菌在显性或隐性感染后并未立即消失，在体内继续存留一定时间，与机体免疫力处于相对平衡状态，是为带菌状态，该宿主称为带菌者。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t76","freq":0,"chinese":"抗O试验","english":"anti-streptolysin O test, ASO test","definition":"一种血清学试验，常用于风湿热的辅助诊断。","chapter":"第九章 球菌","exam":false},{"id":"t77","freq":0,"chinese":"肥达试验","english":"Widal test","definition":"用已知伤寒沙门菌菌体O抗原和鞭毛H抗原，以及引起副伤寒的甲型副伤寒沙门菌、肖氏沙门菌和希氏沙门菌鞭毛H抗原的诊断菌液与受检血清作试管或微孔板定量凝集试验，测定受检血清中有无相应抗体及其效价的试验。","chapter":"第十章 肠杆菌科","exam":false},{"id":"t78","freq":0,"chinese":"S-R变异","english":"smooth-rough variation, S-R variation","definition":"细菌菌落从光滑的膨滑状态转变为粗糙而皱缩的状态，称前者为S型，后者为R型。几乎对所有的寄生细菌，当将其从动物体中分离转入人工培养基中培养，尤其是移在液体培养基中进行连续培养时，往往会看到这种现象。","chapter":"第十章 肠杆菌科","exam":false},{"id":"t79","freq":0,"chinese":"肠热症","english":"enteric fever, typhoid fever","definition":"包括伤寒沙门菌引起的伤寒，以及甲型副伤寒沙门菌、肖氏沙门菌和希氏沙门菌引起的副伤寒。","chapter":"第十章 肠杆菌科","exam":false},{"id":"t80","freq":0,"chinese":"不耐热肠毒素","english":"LT","definition":"是ETEC（肠产毒素型大肠埃希菌）的一类， = 2 \\* ROMAN II型与人类疾病无关，LT- = 1 \\* ROMAN I是引起人类胃肠炎的致病物质。","chapter":"第十章 肠杆菌科","exam":false},{"id":"t81","freq":0,"chinese":"耐热肠毒素","english":"ST","definition":"ETEC的一种，分STa和STb两种，STb与人类疾病无关，STa为低分子量多肽，对热稳定，免疫原性差。","chapter":"第十章 肠杆菌科","exam":false},{"id":"t82","freq":0,"chinese":"TAT","english":"tetanus antitoxin, TAT","definition":"即破伤风抗毒素，可中和破伤风痉挛毒素，用于破伤风感染的治疗和紧急预防。","chapter":"第十三章 厌氧性细菌","exam":false},{"id":"t83","freq":0,"chinese":"传染性免疫","english":"有菌免疫infection immunity","definition":"抗结核免疫力的持久性，依赖于结核分枝杆菌在机体内的存活，一旦体内结核分枝杆菌消亡，抗结核免疫力也随之消失。","chapter":"第十四章 分枝杆菌属","exam":false},{"id":"t84","freq":0,"chinese":"结核菌素试验","english":"tuberculin test","definition":"人类感染结核分枝杆菌后，产生免疫力的同时也会发生迟发型超敏反应。用结核菌素作皮肤试验，感染过结核分枝杆菌或接种过卡介苗者，一般都出现阳性反应。","chapter":"第十四章 分枝杆菌属","exam":false},{"id":"t85","freq":0,"chinese":"异染颗粒","english":"metachromatic granules","definition":"因纡回体嗜碱性较强，用美蓝染色着色深，用特殊染色法可染成与细菌其他部位不同的颜色，故称异染颗粒。其主要成分是核糖核酸和多偏磷酸盐。","chapter":"第十四章 分枝杆菌属","exam":false},{"id":"t86","freq":0,"chinese":"锡克试验","english":"Schick test","definition":"是根据毒素抗毒素中和原理，用少量白喉毒素测定机体内有无白喉抗毒素的内皮试验。","chapter":"第二十二章 其他细菌","exam":false},{"id":"t87","freq":0,"chinese":"冷凝集试验","english":"cold agglutination test","definition":"主要用于由肺炎支原体引起的原发性非典型性肺炎的辅助诊断。但仅50%左右患者出现阳性反应，此反应为非特异性。","chapter":"第十八章 支原体","exam":false},{"id":"t88","freq":0,"chinese":"性病淋巴肉瘤肿","english":"LGV","definition":"是STD之一，由沙眼衣原体LGV生物变种引起，在男腹股沟淋巴结引起化脓性淋巴结炎，女性可侵犯会阴、直肠及盆腔的淋巴结，导致会阴—肛门—直肠瘠及狭窄。","chapter":"第二十章 衣原体","exam":false},{"id":"t89","freq":0,"chinese":"病毒体","english":"virion","definition":"一个完整成熟的病毒颗粒称为病毒体。","chapter":"第二十三章 病毒的基本性状","exam":false},{"id":"t90","freq":0,"chinese":"缺陷病毒","english":"defective virus","definition":"指因病毒基因组不完整或者因某一基因位点改变，不能进行正常繁殖，复制不出完整的有感染性的病毒颗粒的病毒。","chapter":"第二十三章 病毒的基本性状","exam":false},{"id":"t91","freq":0,"chinese":"灭活","english":"inactivation","definition":"灭活是指用物理或化学手段杀死病毒、细菌等，但是不损害它们体内有用抗原的方法。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t92","freq":0,"chinese":"水平传播","english":"horizontal transmission","definition":"病毒在人群不同个体之间的传播，也包括动物到动物再到人的传播，为大多数病毒的传播方式。","chapter":"第二十四章 病毒的感染与免疫","exam":false},{"id":"t93","freq":0,"chinese":"持续性感染","english":"persistent infection","definition":"显性或隐性感染后病毒可在机体内存在数月或数年，甚至数十年，可出现也可不出现症状而成为长期带病毒者，引起慢性进行性疾病，成为重要的传染源，是病毒感染中的一种重要的类型。","chapter":"第二十四章 病毒的感染与免疫","exam":false},{"id":"t94","freq":0,"chinese":"潜伏感染","english":"latent infection","definition":"宿主与致病菌在相互作用过程中暂时处于平衡状态，病菌潜伏在病灶内或某些特殊组织中，一般不出现在血液、分泌物或排泄物中，一旦机体抵抗力下降，潜伏致病菌大量繁殖，即可使疾病复发。","chapter":"第二十四章 病毒的感染与免疫","exam":false},{"id":"t95","freq":0,"chinese":"抗原性转变","english":"antigenic shift","definition":"属于质变。是指在自然流行条件下，甲型流感病毒表面的一种或两种抗原结构发生大幅度的变异，或者由于两种或者两种以上甲型流感病毒感染同一细胞时发生基因重组而形成，并出现与前次流行株的抗原结构不同的新亚型。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t96","freq":0,"chinese":"HBsAg","english":"hepatitis B surface antigen, HBsAg","definition":"主要为糖基化的病毒蛋白gp27，每一HBsAg单体分子通过分子间二硫键相连，大约100个单体分子聚集即可形成22nm的球形颗粒。","chapter":"第二十九章 肝炎病毒","exam":false},{"id":"t97","freq":0,"chinese":"逆转录病毒","english":"retroviruses","definition":"是一组含逆转录酶，具有包膜的RNA病毒。","chapter":"第三十三章 逆转录病毒","exam":false},{"id":"t98","freq":0,"chinese":"真菌","english":"fungi","definition":"是一大类真核细胞型微生物。细胞核高度分化有核膜和核仁，胞浆内有完整的细胞器。","chapter":"第三十六章 真菌学总论","exam":false},{"id":"t99","freq":0,"chinese":"菌丝体","english":"mycelium","definition":"单一丝网状细胞称为菌丝,菌丝集合在一起构成一定的宏观结构称为菌丝体","chapter":"第三十六章 真菌学总论","exam":false},{"id":"t100","freq":0,"chinese":"真菌中毒症","english":"mycotoxicosis","definition":"因人食用某些真菌或其产生的毒素而导致急性或慢性中毒称真菌中毒症","chapter":"第三十六章 真菌学总论","exam":false},{"id":"t101","freq":0,"chinese":"孢子","english":"spore","definition":"细菌、原生动物、真菌和植物等产生的一种有繁殖或休眠作用的生殖细胞。能直接发育成新个体。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t102","freq":0,"chinese":"微生物学","english":"microbiology","definition":"用以研究微生物的分布、形态结构、生命活动（包括生理代谢、生长繁殖）、遗传与变异、在自然界的分布与环境相互作用以及控制它们的一门科学。","chapter":"00 绪论","exam":false},{"id":"t103","freq":0,"chinese":"医学微生物学","english":"medical microbiology","definition":"主要研究与人类医学有关的病原微生物的生物学性状、对人体感染和致病的机理、特异性诊断方法以及预防和治疗感染性疾病的措施，以控制甚至消灭此类疾病为目的的一门科学。","chapter":"00 绪论","exam":false},{"id":"t104","freq":0,"chinese":"代时","english":"generation time","definition":"细菌分裂倍增的必须时间","chapter":"第二章 细菌的生理","exam":false},{"id":"t105","freq":0,"chinese":"细胞壁","english":"cell wall","definition":"是包被于细菌细胞膜外的坚韧而富有弹性的膜状结构。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t106","freq":0,"chinese":"肽聚糖或粘肽","english":"peptidoglycan, murein","definition":"是原核细胞型微生物细胞壁的特有成分，主要由聚糖骨架、四肽侧链及肽链或肽键间交联桥构成。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t107","freq":0,"chinese":"磷壁酸","english":"teichoic acid","definition":"为大多数革兰阳性菌细胞壁的特有成分，约占细菌细胞壁干重的20-40%，有2种，即壁磷壁酸和膜磷壁酸。","chapter":"第一章 细菌的形态与结构","exam":false},{"id":"t108","freq":0,"chinese":"抗生素","english":"antibiotic","definition":"有些微生物在代谢过程中可产生一些能抑制或杀灭其他微生物或癌细胞的物质。","chapter":"第六章 细菌的耐药性","exam":false},{"id":"t109","freq":0,"chinese":"耐药突变","english":"drug-resistance mutation","definition":"突变使细菌失去了对某种抗菌物质或毒性物质的敏感性。","chapter":"第十三章 厌氧性细菌","exam":false},{"id":"t110","freq":0,"chinese":"突变","english":"mutation","definition":"细菌基因结构发生稳定性的改变，导致遗传性状的变异。","chapter":"第十三章 厌氧性细菌","exam":false},{"id":"t111","freq":0,"chinese":"外毒素","english":"exotoxin","definition":"细菌在生长繁殖过程中合成并分泌到菌体外的毒性成分，多数为蛋白质，毒性强、抗原性强，可经甲醛处理制成类毒素。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t112","freq":0,"chinese":"条件致病菌","english":"conditional pathogens","definition":"有些细菌可在人体皮肤或与外界相通的腔道内寄生、增殖，通常不致病，但当条件改变时或因宿主免疫功能下降就可能致病。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t113","freq":0,"chinese":"致病菌","english":"pathogenic bacterium","definition":"能在宿主体内生长繁殖使宿主致病的细菌。此性能叫细菌的致病性。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t114","freq":0,"chinese":"细菌毒力","english":"bacterial virulence","definition":"致病菌的致病性强弱程度。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t115","freq":0,"chinese":"医院内源性感染","english":"nosocomial endogenous infection","definition":"指来自自身的病原菌所导致的感染。病原菌一般都是体内正常菌群的成员，少数是以隐性状态居留的病原菌。产生的条件长期使用广谱抗生素或机体免疫功能下降。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t116","freq":0,"chinese":"医院感染","english":"nosocomial infection, hospital-acquired infection","definition":"是指患者在入院时既不存在，也不处于潜伏期，而在医院内发生的感染，包括在医院获得而于出院后发病的感染。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t117","freq":0,"chinese":"外源性感染/交叉感染","english":"exogenous infection, cross infection","definition":"是指病人遭受医院非本人自身存在的各种病原体侵袭而发生的感染。包括从病人或带菌者到病人或医护人员、健康人，也可从医护人员的直接感染。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t118","freq":0,"chinese":"医源性感染","english":"iatrogenic infection","definition":"是指在医院诊断护理实施中由于操作污染、治疗不当引起的感染。","chapter":"第七章 细菌的感染与免疫","exam":false},{"id":"t119","freq":0,"chinese":"非特异性免疫","english":"nonspecific immunity, innate immunity","definition":"是人类在长期种系进化和发育过程中逐渐形成的天然防御功能，其特点是有遗传性，生来就有，故又称先天免疫或天然免疫。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t120","freq":0,"chinese":"血清学诊断","english":"serological diagnosis","definition":"用已知抗原（如细菌）检测病人体液中有无相应的抗体以及抗体效价的动态变化，可作为某些传染病的辅助诊断。因一般采取病人的血清进行试验，故通常称之为血清学诊断。","chapter":"第八章 细菌感染的检查方法与防治原则","exam":false},{"id":"t121","freq":0,"chinese":"基础培养基","english":"basal medium","definition":"含有细菌所需要的最基本营养成份，可供大多数细菌生长。组分是1%蛋白胨和0.5%NA.C.L配制而成，还需加入琼脂（2-3%---固体培养基、0.3-0.5%--半固体培养基）。","chapter":"第二章 细菌的生理","exam":false},{"id":"t122","freq":0,"chinese":"选择培养基","english":"selective medium","definition":"是利用细菌对各种化学物质的敏感性不同，在培养基中加入一定的化学物质，抑制非目的菌生长，有利于需要分离细菌的生长，如SS琼脂培养基。","chapter":"第二章 细菌的生理","exam":false},{"id":"t123","freq":0,"chinese":"鉴别培养基","english":"differential medium","definition":"利用各种细菌分解的作用物及其代谢产物的不同，可应用含有一定作用物和指示剂的培养基来培养细菌，作鉴别之用，如糖发酵培养基。","chapter":"第二章 细菌的生理","exam":false},{"id":"t124","freq":0,"chinese":"血浆凝固酶","english":"coagulase","definition":"由葡萄球菌产生的一种酶，可使液态的纤维蛋白变成固态的纤维蛋白。","chapter":"第九章 球菌","exam":false},{"id":"t125","freq":0,"chinese":"M蛋白","english":"M protein","definition":"是溶血性链球菌的蛋白质组分，与心肌组织有交叉抗原，具有抗吞噬与黏附上皮细胞的作用。","chapter":"第九章 球菌","exam":false},{"id":"t126","freq":0,"chinese":"链道酶","english":"streptodornase, DNase","definition":"由致病性链球菌产生。能分解脓汁中的DNA，使脓汁稀薄，促进细菌扩散的酶。","chapter":"第九章 球菌","exam":false},{"id":"t127","freq":0,"chinese":"链激酶","english":"streptokinase","definition":"由致病性链球菌产生。能溶解血块或阻止血浆凝固，促进细菌扩散的酶。机制是它可使血液中的溶纤维蛋白原转化为成溶纤维蛋白酶。","chapter":"第九章 球菌","exam":false},{"id":"t128","freq":0,"chinese":"Vi抗原","english":"Vi antigen","definition":"又称毒力抗原，在新分离的伤寒杆菌和丙型副伤寒杆菌具有此抗原。","chapter":"第十章 肠杆菌科","exam":false},{"id":"t129","freq":0,"chinese":"弧菌属","english":"Vibrio","definition":"是广泛存在于自然界的一大群菌体短小，弯曲呈弧形的革兰阴性菌，以水中为最多。主要致病类型是霍乱弧菌（引起霍乱）和副溶血性弧菌（引起食物中毒）。","chapter":"第十一章 弧菌属","exam":false},{"id":"t130","freq":0,"chinese":"厌氧性细菌","english":"anaerobic bacteria","definition":"是一类必须在无氧或氧化还原电势低的环境中才能生长的细菌.主要包括:G+芽孢梭菌、G+无芽孢杆菌、G-无芽孢杆菌、G+球菌、G-球菌。","chapter":"第十三章 厌氧性细菌","exam":false},{"id":"t131","freq":0,"chinese":"抗酸杆菌","english":"acid-fast bacilli","definition":"抗酸杆菌的主要特点是细胞壁含有大量类脂，一般不容易着色，但经加温或延长染色时间着色后，能抵抗酸性乙醇的脱色，故得名。又因此类细菌的形态是细长微弯的杆状，有分枝生长的趋势，故又称为分枝杆菌。如结核杆菌、麻风杆菌等。","chapter":"第十四章 分枝杆菌属","exam":false},{"id":"t132","freq":0,"chinese":"旧结核菌素","english":"OT","definition":"是结核分枝杆菌在甘油、肉汤中的培养物经加热浓缩的滤液，其主要成分是结核菌蛋白。作为结核菌素试验的试剂。","chapter":"第十四章 分枝杆菌属","exam":false},{"id":"t133","freq":0,"chinese":"人畜共患病","english":"zoonosis","definition":"某些病原微生物既可感染动物，也可感染人类，且人类患病多是由于接触了感染动物。如布氏杆菌、炭疽等。","chapter":"第十六章 动物源性细菌","exam":false},{"id":"t134","freq":0,"chinese":"青霉素串珠试验","english":"string-of-pearls test","definition":"炭疽杆菌检测中，此菌可在0.05～0.5%青霉素的培养基中可发生形态变化，菌体肿大呈球形，似串珠，称为青霉素串珠试验","chapter":"第十六章 动物源性细菌","exam":false},{"id":"t135","freq":0,"chinese":"硫磺样颗粒","english":"sulfur granules","definition":"是放线菌在感染组织中形成的菌落。肉眼见为黄色小颗粒，镜下呈菊花状。","chapter":"第十七章 放线菌","exam":false},{"id":"t136","freq":0,"chinese":"白喉毒素","english":"diphtheria toxin","definition":"是白喉棒状杆菌的主要致病物质，又β-棒状杆菌噬菌体毒素基因编码。完整的白喉毒素是一条大量含精氨酸的多肽链，经蛋白酶水解后，分为A和B两个片段。白喉毒素是具有强烈的细胞毒作用，能抑制敏感细胞正常合成蛋白质，从而破坏细胞的正常生理机能，引起组织细胞变性坏死。","chapter":"第二十二章 其他细菌","exam":false},{"id":"t137","freq":0,"chinese":"壳粒","english":"capsomer","definition":"为病毒蛋白质衣壳的亚单位，每个壳粒含有一个至数个多肽。根据壳粒的多少和排列，将病毒衣壳体分为立体对称、螺旋对称及复合对称等类型。","chapter":"第二十三章 病毒的基本性状","exam":false},{"id":"t138","freq":0,"chinese":"刺突","english":"spike","definition":"为某些病毒在包膜上的刺状突出结构，如流感病毒的HA和NA两种刺突。刺突具有抗原性并与侵染细胞有关。","chapter":"第二十三章 病毒的基本性状","exam":false},{"id":"t139","freq":0,"chinese":"病毒的基因重组","english":"viral genetic recombination","definition":"是指相关的两种不同病毒感染了同一细胞后，发生病毒基因核酸片段的互换，而导致病毒变异。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t140","freq":0,"chinese":"聚肌胞","english":"polyinosinic-polycytidylic acid, poly I:C","definition":"即聚次黄嘌呤核苷酸-聚胞苷酸，为人工合成双链RNA，是干扰素诱生剂。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t141","freq":0,"chinese":"神经氨酸酶","english":"neuraminidase,NA","definition":"为流感病毒包膜表面蘑菇状抗原，它具有酶活性和抗原性，抗-NA可抑制流感病毒从细胞内芽生释放，但中和病毒作用。","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t142","freq":0,"chinese":"血凝素","english":"hemagglutinin, HA","definition":"流感病毒包膜表面柱状抗原，因能和人、鸡、豚鼠等红细胞表面受体结合，引起 血凝而得名。它具有免疫原性，刺激机体产生的血凝抗体（抗-HA）为 中和性抗体并可可抑制血凝。具有酶活性和抗原性，抗-","chapter":"第二十六章 呼吸道病毒","exam":false},{"id":"t143","freq":0,"chinese":"HBcAg","english":"hepatitis B core antigen, HBcAg","definition":"乙肝病毒核心抗原。为乙肝病毒衣壳成分，不易在血循环中检出，但抗原性强，可刺激机体产生抗HBc抗体，抗体在血清中维持时间较长，低滴度抗体是过去感染的标志，高 滴度时提示病毒有活动性复制。","chapter":"第二十九章 肝炎病毒","exam":false},{"id":"t144","freq":0,"chinese":"HBeAg","english":"hepatitis B e antigen, HBeAg","definition":"e抗原。游离于血清中，与病毒体及DNA多聚酶的消长一致，故可作为病毒有复制及血清具有感染性的一个指标。","chapter":"第二十九章 肝炎病毒","exam":false},{"id":"t145","freq":0,"chinese":"gp120","english":"glycoprotein 120, gp120","definition":"是存在于HIV病毒包膜上的特异性糖蛋白，构成包膜表面刺突，是病毒体与宿主细 胞表面的CD4分子结合的部位，介导病毒与宿主细胞融合作用。","chapter":"第三十三章 逆转录病毒","exam":false},{"id":"t146","freq":0,"chinese":"街毒株","english":"street virus strain","definition":"从人和自然感染的动物中分离并存在于自然界中的野生毒株。","chapter":"第三十四章 其他病毒","exam":false},{"id":"t147","freq":0,"chinese":"解脲脲原体","english":"U.urealyticum","definition":"又称T株支原体，可产生尿素酶，分解尿素。通常寄居在人的泌尿生殖道，可引起非淋球性尿道炎。还可通过胎盘感染胎儿。","chapter":"第十八章 支原体","exam":false}];
+    const STORAGE_KEY = "microbiology_terms_quiz_wrong_v2";
+    const LEGACY_KEY = "microbiology_terms_quiz_wrong_v1";
+    const stats = { done: 0, right: 0 };
+    let scope = "exam";
+    let mode = "review";
+    let current = null;
+    let answered = false;
+    let lastId = null;
+
+    const els = {
+      statDone: document.getElementById("statDone"),
+      statRight: document.getElementById("statRight"),
+      statRate: document.getElementById("statRate"),
+      statWrong: document.getElementById("statWrong"),
+      scopeLabel: document.getElementById("scopeLabel"),
+      modeLabel: document.getElementById("modeLabel"),
+      countLabel: document.getElementById("countLabel"),
+      chapterLabel: document.getElementById("chapterLabel"),
+      termText: document.getElementById("termText"),
+      answerCard: document.getElementById("answerCard"),
+      answerChinese: document.getElementById("answerChinese"),
+      answerDefinition: document.getElementById("answerDefinition"),
+      options: document.getElementById("options"),
+      feedback: document.getElementById("feedback"),
+      resultLine: document.getElementById("resultLine"),
+      nextBtn: document.getElementById("nextBtn"),
+      knownBtn: document.getElementById("knownBtn"),
+      unknownBtn: document.getElementById("unknownBtn"),
+      removeWrongBtn: document.getElementById("removeWrongBtn"),
+      wrongList: document.getElementById("wrongList"),
+      wrongHint: document.getElementById("wrongHint"),
+    };
+
+    function initialWrongIds() {
+      const v2 = localStorage.getItem(STORAGE_KEY);
+      if (v2) return v2;
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        localStorage.setItem(STORAGE_KEY, legacy);
+        return legacy;
+      }
+      return "[]";
+    }
+    function loadWrong() {
+      try { return new Set(JSON.parse(initialWrongIds())); }
+      catch { return new Set(); }
+    }
+    function saveWrong(set) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+      renderWrongList();
+      updateStats();
+    }
+    function wrongSet() { return loadWrong(); }
+    function addWrong(id) {
+      const set = wrongSet();
+      set.add(id);
+      saveWrong(set);
+    }
+    function removeWrong(id) {
+      const set = wrongSet();
+      set.delete(id);
+      saveWrong(set);
+    }
+    function scopePool() {
+      return scope === "exam" ? TERMS.filter(t => t.exam) : TERMS;
+    }
+    function pool() {
+      const base = scopePool();
+      if (mode === "wrong") {
+        const wrong = wrongSet();
+        return base.filter(t => wrong.has(t.id));
+      }
+      return base;
+    }
+    function sample(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    function shuffle(arr) {
+      const out = [...arr];
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    }
+    function optionSet(term) {
+      const candidates = scopePool().filter(t => t.id !== term.id && t.chinese !== term.chinese);
+      const picked = new Map([[term.chinese, term.chinese]]);
+      while (picked.size < 4 && candidates.length) {
+        const t = sample(candidates);
+        picked.set(t.chinese, t.chinese);
+        if (picked.size >= candidates.length + 1) break;
+      }
+      return shuffle([...picked.values()]);
+    }
+    function nextQuestion() {
+      const p = pool();
+      answered = false;
+      els.feedback.classList.remove("show");
+      els.answerCard.classList.remove("show");
+      els.options.innerHTML = "";
+      if (!p.length) {
+        current = null;
+        renderLabels(0, "无题目");
+        els.termText.textContent = mode === "wrong" ? "暂无错题" : "暂无题目";
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = mode === "wrong" ? "先去刷题并积累错题" : "切换题库";
+        btn.disabled = true;
+        els.options.appendChild(btn);
+        return;
+      }
+      let term = sample(p);
+      if (p.length > 1) {
+        let guard = 0;
+        while (term.id === lastId && guard < 12) {
+          term = sample(p);
+          guard++;
+        }
+      }
+      current = term;
+      lastId = term.id;
+      renderLabels(p.length, term.chapter);
+      els.termText.textContent = term.english;
+      if (mode === "review") {
+        renderAnswer(term);
+        els.resultLine.innerHTML = "<strong>背词模式：</strong>看英文，记中文和解释。";
+        els.feedback.classList.add("show");
+        els.knownBtn.style.display = "inline-block";
+        els.unknownBtn.style.display = "inline-block";
+        els.removeWrongBtn.style.display = wrongSet().has(term.id) ? "inline-block" : "none";
+        return;
+      }
+      renderQuizOptions(term);
+      updateStats();
+    }
+    function renderQuizOptions(term) {
+      const opts = optionSet(term);
+      for (const label of opts) {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = label;
+        btn.addEventListener("click", () => choose(label, btn));
+        els.options.appendChild(btn);
+      }
+      const unknown = document.createElement("button");
+      unknown.className = "option unknown";
+      unknown.textContent = "不认识";
+      unknown.addEventListener("click", () => choose("__UNKNOWN__", unknown));
+      els.options.appendChild(unknown);
+    }
+    function choose(value, clicked) {
+      if (!current || answered) return;
+      answered = true;
+      const correct = value === current.chinese;
+      stats.done += 1;
+      if (correct) {
+        stats.right += 1;
+        removeWrong(current.id);
+      } else {
+        addWrong(current.id);
+      }
+      [...els.options.children].forEach(btn => {
+        if (btn.textContent === current.chinese) btn.classList.add("correct");
+        if (btn === clicked && !correct) btn.classList.add("wrong");
+        btn.disabled = true;
+      });
+      renderAnswer(current);
+      els.resultLine.innerHTML = correct
+        ? `<strong>答对了。</strong>`
+        : `<strong>答错了。</strong>`;
+      els.feedback.classList.add("show");
+      els.knownBtn.style.display = "none";
+      els.unknownBtn.style.display = "none";
+      els.removeWrongBtn.style.display = wrongSet().has(current.id) ? "inline-block" : "none";
+      updateStats();
+    }
+    function renderAnswer(term) {
+      els.answerChinese.textContent = term.chinese;
+      els.answerDefinition.textContent = term.definition;
+      els.answerCard.classList.add("show");
+    }
+    function renderLabels(count, chapter) {
+      els.scopeLabel.textContent = scopeName();
+      els.modeLabel.textContent = modeName();
+      els.countLabel.textContent = `${count} 题`;
+      els.chapterLabel.textContent = chapter;
+    }
+    function scopeName() {
+      return scope === "exam" ? "往年考过" : "全部数据库";
+    }
+    function modeName() {
+      if (mode === "review") return "背词";
+      if (mode === "wrong") return "错题";
+      return "刷题";
+    }
+    function setScope(next) {
+      scope = next;
+      document.querySelectorAll("[data-scope]").forEach(btn => btn.classList.toggle("active", btn.dataset.scope === scope));
+      nextQuestion();
+    }
+    function setMode(next) {
+      mode = next;
+      document.querySelectorAll("[data-mode]").forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
+      nextQuestion();
+    }
+    function updateStats() {
+      const wrongCount = wrongSet().size;
+      els.statDone.textContent = stats.done;
+      els.statRight.textContent = stats.right;
+      els.statRate.textContent = stats.done ? `${Math.round(stats.right / stats.done * 100)}%` : "0%";
+      els.statWrong.textContent = wrongCount;
+    }
+    function renderWrongList() {
+      const wrong = wrongSet();
+      const items = TERMS.filter(t => wrong.has(t.id));
+      els.wrongHint.textContent = items.length ? `${items.length} 个错题` : "答错或选“不认识”会自动加入。";
+      els.wrongList.innerHTML = "";
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "错题本是空的";
+        els.wrongList.appendChild(empty);
+        return;
+      }
+      for (const t of items) {
+        const div = document.createElement("div");
+        div.className = "miss";
+        div.innerHTML = `<b>${escapeHtml(t.english)}</b><span>${escapeHtml(t.chinese)} · ${escapeHtml(t.chapter)}</span>`;
+        els.wrongList.appendChild(div);
+      }
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+    }
+    document.querySelectorAll("[data-scope]").forEach(btn => btn.addEventListener("click", () => setScope(btn.dataset.scope)));
+    document.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
+    document.getElementById("shuffleBtn").addEventListener("click", nextQuestion);
+    document.getElementById("clearWrongBtn").addEventListener("click", () => {
+      if (confirm("清空全部错题？")) saveWrong(new Set());
+      if (mode === "wrong") nextQuestion();
+    });
+    els.nextBtn.addEventListener("click", nextQuestion);
+    els.knownBtn.addEventListener("click", () => {
+      if (!current) return;
+      removeWrong(current.id);
+      nextQuestion();
+    });
+    els.unknownBtn.addEventListener("click", () => {
+      if (!current) return;
+      addWrong(current.id);
+      nextQuestion();
+    });
+    els.removeWrongBtn.addEventListener("click", () => {
+      if (current) removeWrong(current.id);
+      els.removeWrongBtn.style.display = "none";
+      if (mode === "wrong") nextQuestion();
+    });
+    renderWrongList();
+    nextQuestion();
+  </script>
+</body>
+</html>
